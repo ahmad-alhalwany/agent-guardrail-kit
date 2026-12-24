@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "retrieved-guardrail"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Multilingual per-paragraph prompt-injection guardrail primitives and provenance for retrieved agent content"
 readme = "README.md"
 license = "Apache-2.0"

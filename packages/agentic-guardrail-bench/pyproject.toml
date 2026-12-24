@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-guardrail-bench"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Schema-validated multilingual guardrail benchmark metrics: attack success, benign service denial, Wilson/bootstrap CIs, ΔAUROC, and reached-only McNemar"
 readme = "README.md"
 license = "Apache-2.0"
@@ -14,7 +14,7 @@ authors = [
 ]
 dependencies = [
     "pydantic>=2.0,<3.0",
-    "retrieved-guardrail>=0.1.0.dev0",
+    "retrieved-guardrail>=0.1.0",
 ]
 
 [project.optional-dependencies]
