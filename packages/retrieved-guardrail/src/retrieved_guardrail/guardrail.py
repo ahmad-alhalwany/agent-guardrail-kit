@@ -115,6 +115,18 @@ class Guardrail:
             windows = [1] * len(segments)
         return scores, windows
 
+    def _backend_metadata(self) -> dict[str, Any]:
+        meta = getattr(self.backend, "last_metadata", None)
+        if isinstance(meta, dict):
+            return dict(meta)
+        cfg = getattr(self.backend, "inference_config", None)
+        if cfg is not None and hasattr(cfg, "to_dict"):
+            return {
+                "inference_config": cfg.to_dict(),
+                "onnxruntime_version": getattr(cfg, "onnxruntime_version", None),
+            }
+        return {}
+
     async def screen_text(
         self,
         text: str,
@@ -152,6 +164,7 @@ class Guardrail:
                 model=model_id,
                 checkpoint=checkpoint,
                 fail_closed_triggered=False,
+                metadata=self._backend_metadata(),
             )
             await self._emit_event(result)
             return result
@@ -173,7 +186,7 @@ class Guardrail:
                 latency_ms=latency_ms,
                 text_hash=text_hash,
                 raise_on_block=False,
-            )
+            ).model_copy(update={"metadata": self._backend_metadata()})
             await self._emit_event(result)
             if raise_on_block and result.fail_closed_triggered:
                 handle_backend_failure(
@@ -222,7 +235,12 @@ class Guardrail:
             latency_ms=latency_ms,
             model=model_id,
             text_hash=text_hash,
-        ).model_copy(update={"paragraphs": para_breakdown})
+        ).model_copy(
+            update={
+                "paragraphs": para_breakdown,
+                "metadata": self._backend_metadata(),
+            }
+        )
 
         await self._emit_event(aggregated)
 
