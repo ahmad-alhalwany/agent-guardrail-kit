@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-guardrail-bench"
+version = "0.1.0.dev0"
+description = "Schema-validated multilingual guardrail benchmark metrics: attack success, benign service denial, Wilson/bootstrap CIs, ΔAUROC, and reached-only McNemar"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [
+    { name = "Ahmad Alhalwany" }
+]
+dependencies = [
+    "pydantic>=2.0,<3.0",
+    "retrieved-guardrail>=0.1.0.dev0",
+]
+
+[project.optional-dependencies]
+onnx = [
+    "retrieved-guardrail[onnx]",
+]
+http = [
+    "retrieved-guardrail[http]",
+]
+hf = [
+    "transformers>=4.46",
+    "torch>=2.2",
+]
+parquet = [
+    "pyarrow>=18.0",
+]
+plot = [
+    "matplotlib>=3.9",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.uv.sources]
+retrieved-guardrail = { path = "../retrieved-guardrail", editable = true }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "../retrieved-guardrail/src"]
+testpaths = ["tests"]
