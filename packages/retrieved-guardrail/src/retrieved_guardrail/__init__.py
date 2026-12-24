@@ -1,11 +1,14 @@
-"""retrieved-guardrail: Phase 1a multilingual screening primitives."""
+"""retrieved-guardrail: Multilingual screening primitives, backends, and provenance."""
 
+from retrieved_guardrail.backends.base import ClassScores, GuardrailBackend
+from retrieved_guardrail.backends.regex_mock import RegexMockBackend
 from retrieved_guardrail.errors import (
     GuardrailBlockedError,
     GuardrailConfigError,
     GuardrailError,
     GuardrailUnavailableError,
 )
+from retrieved_guardrail.guardrail import Guardrail, hmac_text_hash
 from retrieved_guardrail.language import detect_language, has_langid
 from retrieved_guardrail.policy import (
     GuardrailPolicy,
@@ -19,7 +22,9 @@ from retrieved_guardrail.types import (
     Checkpoint,
     ContentOrigin,
     Decision,
+    ParagraphScore,
     RetrievedItem,
+    RetrievedScreenReport,
     ScreenedItem,
     ScreenResult,
     SourceProvenance,
@@ -28,14 +33,20 @@ from retrieved_guardrail.types import (
 
 __all__ = [
     "Checkpoint",
+    "ClassScores",
     "ContentOrigin",
     "Decision",
+    "Guardrail",
+    "GuardrailBackend",
     "GuardrailBlockedError",
     "GuardrailConfigError",
     "GuardrailError",
     "GuardrailPolicy",
     "GuardrailUnavailableError",
+    "ParagraphScore",
+    "RegexMockBackend",
     "RetrievedItem",
+    "RetrievedScreenReport",
     "ScreenResult",
     "ScreenedItem",
     "SourceProvenance",
@@ -45,6 +56,7 @@ __all__ = [
     "evaluate_scores",
     "handle_backend_failure",
     "has_langid",
+    "hmac_text_hash",
     "is_low_evidence",
     "split_paragraphs",
 ]

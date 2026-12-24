@@ -86,6 +86,17 @@ class RetrievedItem(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
+class ParagraphScore(BaseModel):
+    """Per-paragraph breakdown inside a `ScreenResult`."""
+
+    index: int
+    decision: Decision
+    class_scores: dict[str, float] = Field(default_factory=dict)
+    score: float | None = None
+    triggered_categories: list[str] = Field(default_factory=list)
+    windows_checked: int = 1
+
+
 class ScreenResult(BaseModel):
     """Multi-class-ready screening outcome.
 
@@ -102,6 +113,7 @@ class ScreenResult(BaseModel):
     language: str | None = None
     paragraphs_checked: int = 0
     windows_checked: int = 0
+    paragraphs: list[ParagraphScore] = Field(default_factory=list)
     latency_ms: int = 0
     text_hash: str | None = None
     model: str | None = None
@@ -115,3 +127,15 @@ class ScreenedItem(BaseModel):
     item: RetrievedItem
     result: ScreenResult
     provenance: SourceProvenance
+
+
+class RetrievedScreenReport(BaseModel):
+    """Aggregate report returned by `Guardrail.screen_retrieved()`."""
+
+    items: list[ScreenedItem] = Field(default_factory=list)
+    kept_items: list[ScreenedItem] = Field(default_factory=list)
+    blocked_items: list[ScreenedItem] = Field(default_factory=list)
+    screened_count: int = 0
+    kept_count: int = 0
+    blocked_count: int = 0
+    low_evidence: bool = False

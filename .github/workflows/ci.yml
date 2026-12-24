@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-retrieved-guardrail:
+    name: retrieved-guardrail (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install retrieved-guardrail with dev, http, server extras
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "./packages/retrieved-guardrail[dev,http,server]"
+
+      - name: Run pytest
+        working-directory: packages/retrieved-guardrail
+        run: pytest -v
+
+  test-base-only:
+    name: retrieved-guardrail base-only (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install base package only (no optional extras)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "./packages/retrieved-guardrail"
+
+      - name: Verify zero optional dependencies required for core import and screening
+        run: |
+          python - <<'PY'
+          import asyncio
+          import importlib.util
+
+          for optional_dep in ("httpx", "fastapi", "onnxruntime", "transformers", "py3langid"):
+              assert importlib.util.find_spec(optional_dep) is None, (
+                  f"Optional dependency {optional_dep!r} should not be installed in base-only job"
+              )
+
+          from retrieved_guardrail import (
+              Decision,
+              Guardrail,
+              GuardrailPolicy,
+              RegexMockBackend,
+              RetrievedItem,
+              VerificationStatus,
+              detect_language,
+              has_langid,
+              split_paragraphs,
+          )
+
+          assert has_langid() is False
+          assert detect_language("مكتب ترجمة في Hamburg und Trier") == "mixed"
+          assert split_paragraphs("para 1\n\npara 2") == ["para 1", "para 2"]
+
+          guard = Guardrail(RegexMockBackend(), GuardrailPolicy.binary())
+          report = asyncio.run(
+              guard.screen_retrieved(
+                  [
+                      RetrievedItem(
+                          text="Benign note about workshops.",
+                          url="https://example.de/report",
+                      )
+                  ]
+              )
+          )
+          assert report.kept_count == 1
+          assert report.kept_items[0].result.decision == Decision.ALLOW
+          assert report.kept_items[0].provenance.verification_status == VerificationStatus.UNVERIFIED
+          print("BASE_ONLY_OK")
+          PY
