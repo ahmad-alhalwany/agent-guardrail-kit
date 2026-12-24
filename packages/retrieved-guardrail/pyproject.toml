@@ -21,7 +21,9 @@ http = [
     "httpx>=0.27",
 ]
 onnx = [
-    "onnxruntime>=1.19",
+    # Pinned to 1.20.1 because dynamic INT8 logits/scores can shift across ONNX Runtime
+    # versions and padding modes; 1.20.1 matches the audited v2 calibration.
+    "onnxruntime==1.20.1",
     "transformers>=4.46",
     "tokenizers>=0.20",
     "sentencepiece>=0.2",

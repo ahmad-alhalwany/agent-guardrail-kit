@@ -119,6 +119,7 @@ class ScreenResult(BaseModel):
     model: str | None = None
     checkpoint: Checkpoint | str | None = None
     fail_closed_triggered: bool = False
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class ScreenedItem(BaseModel):
