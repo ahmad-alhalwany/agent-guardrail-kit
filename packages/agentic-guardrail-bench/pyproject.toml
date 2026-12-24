@@ -38,6 +38,9 @@ dev = [
     "pytest>=8.0",
 ]
 
+[project.scripts]
+guardrail-bench = "agentic_guardrail_bench.cli:main"
+
 [tool.uv.sources]
 retrieved-guardrail = { path = "../retrieved-guardrail", editable = true }
 
